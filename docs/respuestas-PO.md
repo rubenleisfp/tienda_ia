@@ -24,3 +24,12 @@ Lo que dice PED-142: error y no cambia nada. El cálculo del precio no debe deja
 
 **¿Moneda?**
 Euros. No hay más monedas.
+
+**Importes totales cero**
+Sentido común. Totales y subtotales ceros. No hay descuentos
+
+**Premium**
+Nuevo atributo del cliente, ya veremos de dónde obtenemos el origen de ese dato
+
+**Recalculos**
+Recalculamos siempre el total desde cero al confirmar, sin respetar ningún total previo
