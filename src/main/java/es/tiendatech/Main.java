@@ -8,6 +8,7 @@ import es.tiendatech.modelo.Producto;
 import es.tiendatech.modelo.TipoCliente;
 import es.tiendatech.repositorio.InventarioEnMemoria;
 import es.tiendatech.repositorio.PedidoRepositorioEnMemoria;
+import es.tiendatech.servicio.CalculadoraDescuentosEIva;
 import es.tiendatech.servicio.ServicioPedidos;
 
 import java.math.BigDecimal;
@@ -28,7 +29,7 @@ public class Main {
         inventario.agregar("RAT", 5);
 
         PedidoRepositorioEnMemoria pedidos = new PedidoRepositorioEnMemoria();
-        ServicioPedidos servicio = new ServicioPedidos(pedidos, inventario);
+        ServicioPedidos servicio = new ServicioPedidos(pedidos, inventario, new CalculadoraDescuentosEIva());
 
         Cliente ana = new Cliente("C1", "Ana", TipoCliente.ESTANDAR);
         List<LineaPedido> lineas = new ArrayList<LineaPedido>();

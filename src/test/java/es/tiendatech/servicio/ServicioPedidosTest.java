@@ -30,6 +30,7 @@ class ServicioPedidosTest {
     private Producto rat;
     private InventarioEnMemoria inventario;
     private PedidoRepositorioEnMemoria pedidos;
+    private CalculadoraDescuentosEIva calculadora;
     private ServicioPedidos servicio;
 
     @BeforeEach
@@ -42,7 +43,8 @@ class ServicioPedidosTest {
         inventario.agregar(CODIGO_RAT, 5);
 
         pedidos = new PedidoRepositorioEnMemoria();
-        servicio = new ServicioPedidos(pedidos, inventario);
+        calculadora = new CalculadoraDescuentosEIva();
+        servicio = new ServicioPedidos(pedidos, inventario, calculadora);
     }
 
     @Test
@@ -50,9 +52,9 @@ class ServicioPedidosTest {
         Pedido pedido = nuevoPedido("P1", new LineaPedido(tec, 2));
         pedidos.guardar(pedido);
 
-        BigDecimal total = servicio.confirmar("P1");
+        DesglosePedido desglose = servicio.confirmar("P1");
 
-        assertEquals(new BigDecimal("60.00"), total);
+        assertEquals(new BigDecimal("72.60"), desglose.getTotalFinal());
         assertEquals(EstadoPedido.CONFIRMADO, pedido.getEstado());
         assertEquals(8, inventario.disponible(CODIGO_TEC));
         assertEquals(5, inventario.disponible(CODIGO_RAT));
@@ -65,9 +67,9 @@ class ServicioPedidosTest {
                 new LineaPedido(rat, 2));
         pedidos.guardar(pedido);
 
-        BigDecimal total = servicio.confirmar("P2");
+        DesglosePedido desglose = servicio.confirmar("P2");
 
-        assertEquals(new BigDecimal("60.00"), total);
+        assertEquals(new BigDecimal("72.60"), desglose.getTotalFinal());
         assertEquals(EstadoPedido.CONFIRMADO, pedido.getEstado());
         assertEquals(9, inventario.disponible(CODIGO_TEC));
         assertEquals(3, inventario.disponible(CODIGO_RAT));

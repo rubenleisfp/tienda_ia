@@ -1,6 +1,7 @@
 package es.tiendatech.modelo;
 
 import es.tiendatech.excepcion.EstadoPedidoInvalidoException;
+import es.tiendatech.servicio.DesglosePedido;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -14,6 +15,11 @@ public class Pedido {
     private final List<LineaPedido> lineas;
     private EstadoPedido estado = EstadoPedido.NUEVO;
     private BigDecimal total;
+    private BigDecimal subtotal;
+    private BigDecimal descuento;
+    private BigDecimal baseImponible;
+    private BigDecimal iva;
+    private BigDecimal totalFinal;
 
     public Pedido(String id, Cliente cliente, List<LineaPedido> lineas) {
         if (lineas == null || lineas.isEmpty()) {
@@ -29,6 +35,11 @@ public class Pedido {
     public List<LineaPedido> getLineas() { return Collections.unmodifiableList(lineas); }
     public EstadoPedido getEstado() { return estado; }
     public BigDecimal getTotal() { return total; }
+    public BigDecimal getSubtotal() { return subtotal; }
+    public BigDecimal getDescuento() { return descuento; }
+    public BigDecimal getBaseImponible() { return baseImponible; }
+    public BigDecimal getIva() { return iva; }
+    public BigDecimal getTotalFinal() { return totalFinal; }
 
     public BigDecimal subtotal() {
         BigDecimal suma = BigDecimal.ZERO;
@@ -38,11 +49,16 @@ public class Pedido {
         return suma;
     }
 
-    public void confirmar(BigDecimal totalFinal) {
+    public void confirmar(DesglosePedido desglose) {
         if (estado != EstadoPedido.NUEVO) {
             throw new EstadoPedidoInvalidoException(id, estado);
         }
-        this.total = totalFinal;
+        this.subtotal = desglose.getSubtotal();
+        this.descuento = desglose.getDescuento();
+        this.baseImponible = desglose.getBaseImponible();
+        this.iva = desglose.getIva();
+        this.totalFinal = desglose.getTotalFinal();
+        this.total = desglose.getTotalFinal();
         this.estado = EstadoPedido.CONFIRMADO;
     }
 }

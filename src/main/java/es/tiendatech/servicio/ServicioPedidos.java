@@ -20,14 +20,16 @@ public class ServicioPedidos {
 
     private final PedidoRepositorio pedidos;
     private final InventarioStock inventario;
+    private final CalculadoraDescuentosEIva calculadora;
 
-    public ServicioPedidos(PedidoRepositorio pedidos, InventarioStock inventario) {
+    public ServicioPedidos(PedidoRepositorio pedidos, InventarioStock inventario, CalculadoraDescuentosEIva calculadora) {
         this.pedidos = pedidos;
         this.inventario = inventario;
+        this.calculadora = calculadora;
     }
 
-    /** Confirma un pedido: descuenta el stock y guarda el total. */
-    public BigDecimal confirmar(String pedidoId) {
+    /** Confirma un pedido: calcula descuento e IVA, descuenta el stock y guarda el desglose. */
+    public DesglosePedido confirmar(String pedidoId) {
         Pedido pedido = pedidos.buscarPorId(pedidoId);
         if (pedido == null) {
             throw new PedidoNoEncontradoException(pedidoId);
@@ -55,14 +57,14 @@ public class ServicioPedidos {
             }
         }
 
-        BigDecimal total = BigDecimal.ZERO;
+        DesglosePedido desglose = calculadora.calcular(pedido);
+
         for (LineaPedido linea : pedido.getLineas()) {
             inventario.descontar(linea.getProducto().getCodigo(), linea.getCantidad());
-            total = total.add(linea.subtotal());
         }
 
-        pedido.confirmar(total);
+        pedido.confirmar(desglose);
         pedidos.guardar(pedido);
-        return total;
+        return desglose;
     }
 }
